@@ -98,3 +98,22 @@ def test_add_to_watchlist_duplicate_raises(app, sample_user, sample_film):
             user_id=sample_user, film_id=sample_film
         ).count()
         assert count == 1
+
+
+# ── Visibility toggle (Comment 4 stretch) ────────────────────────────────────
+
+def test_add_to_watchlist_respects_public_flag(app, sample_user, sample_film):
+    """
+    Passing public=False should persist a private entry, overriding the
+    public-by-default behavior documented in Comment 4.
+    """
+    with app.app_context():
+        entry = add_to_watchlist(
+            user_id=sample_user, film_id=sample_film, public=False
+        )
+        assert entry.public is False
+
+        in_db = WatchlistEntry.query.filter_by(
+            user_id=sample_user, film_id=sample_film
+        ).first()
+        assert in_db.public is False
